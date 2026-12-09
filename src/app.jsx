@@ -184,7 +184,7 @@ function createDefaultPlayerData() {
     profile: {
       mode: 'unset', // 'unset' | 'nickname' | 'guest'
       nickname: '',
-      guestId: `Guest-${Math.floor(1000 + Math.random() * 9000)}`,
+      guestId: 'Guest-' + Math.floor(1000 + Math.random() * 9000),
       createdAt: null,
       visits: 1,
     },
@@ -260,7 +260,7 @@ function sanitizeSavedRun(raw) {
   }
 
   return {
-    runId: typeof raw.runId === 'string' ? raw.runId : `run_${Date.now()}`,
+    runId: typeof raw.runId === 'string' ? raw.runId : 'run_' + Date.now(),
     difficulty: raw.difficulty,
     score: safeNonNegativeInt(raw.score, 0),
     perfectsThisRun: safeNonNegativeInt(raw.perfectsThisRun, 0),
@@ -350,7 +350,7 @@ function sanitizePlayerData(raw) {
     .filter((item) => item && typeof item === 'object' && isValidDifficulty(item.difficulty))
     .slice(0, 8)
     .map((item, idx) => ({
-      id: typeof item.id === 'string' ? item.id : `game_${idx}`,
+      id: typeof item.id === 'string' ? item.id : 'game_' + idx,
       difficulty: item.difficulty,
       score: safeNonNegativeInt(item.score, 0),
       blocksPlaced: safeNonNegativeInt(item.blocksPlaced, 0),
@@ -440,7 +440,7 @@ function recordCompletedGameInStats(prevStats, result) {
   const nextHighest = Math.max(prevStats.highestScore, result.score);
 
   const nextEntry = {
-    id: result.runId || `run_${Date.now()}`,
+    id: result.runId || 'run_' + Date.now(),
     difficulty: diff,
     score: result.score,
     blocksPlaced: result.blocksPlaced,
@@ -472,13 +472,13 @@ function getPerformanceMessage(score, isNewBest, difficultyKey) {
     return 'Missed the base platform—watch the edges closely and tap cleanly on your next run.';
   }
   if (isNewBest && score >= 15) {
-    return `Outstanding precision! You set a new ${diffLabel} record on the tower.`;
+    return 'Outstanding precision! You set a new ' + diffLabel + ' record on the tower.';
   }
   if (isNewBest) {
-    return `New ${diffLabel} personal best! Chain perfect alignments to push even higher.`;
+    return 'New ' + diffLabel + ' personal best! Chain perfect alignments to push even higher.';
   }
   if (score >= 30) {
-    return `Masterful rhythm on ${diffLabel} mode. You built an impressive monument.`;
+    return 'Masterful rhythm on ' + diffLabel + ' mode. You built an impressive monument.';
   }
   if (score >= 15) {
     return 'Strong architectural control. A few more perfect drops will break your record.';
@@ -650,7 +650,7 @@ class StackTowerEngine {
     this.lastDropTime = 0;
 
     // Run metadata
-    this.runId = `run_${Date.now()}`;
+    this.runId = 'run_' + Date.now();
     this.hasReportedCompletion = false;
     this.difficultyKey = 'medium';
     this.gameState = GAME_STATES.READY;
@@ -739,7 +739,7 @@ class StackTowerEngine {
     const diff = this.getDifficultyConfig();
     const startX = (GAME_CONFIG.LOGICAL_WIDTH - diff.initialBlockWidth) / 2;
 
-    this.runId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    this.runId = 'run_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     this.hasReportedCompletion = false;
     this.score = 0;
     this.bestScoreForDifficulty = safeNonNegativeInt(bestScoreForDifficulty, 0);
@@ -777,7 +777,7 @@ class StackTowerEngine {
   restoreRun(savedRun, bestScoreForDifficulty) {
     if (!savedRun) return false;
     this.difficultyKey = isValidDifficulty(savedRun.difficulty) ? savedRun.difficulty : 'medium';
-    this.runId = savedRun.runId || `run_${Date.now()}`;
+    this.runId = savedRun.runId || 'run_' + Date.now();
     this.hasReportedCompletion = false;
     this.score = safeNonNegativeInt(savedRun.score, 0);
     this.bestScoreForDifficulty = Math.max(
@@ -1024,7 +1024,7 @@ class StackTowerEngine {
       this.floatingTexts.push({
         x: placedX + placedWidth / 2,
         y: curr.y - 8,
-        text: `PERFECT +${earned}`,
+        text: 'PERFECT +' + earned,
         color: GAME_CONFIG.COLORS.vermilion,
         alpha: 1,
         vy: -42,
@@ -1063,7 +1063,7 @@ class StackTowerEngine {
       this.floatingTexts.push({
         x: placedX + placedWidth / 2,
         y: curr.y - 8,
-        text: `+${earned}`,
+        text: '+' + earned,
         color: GAME_CONFIG.COLORS.ink,
         alpha: 0.95,
         vy: -34,
@@ -1285,7 +1285,7 @@ class StackTowerEngine {
     for (let i = 0; i < this.ripples.length; i += 1) {
       const r = this.ripples[i];
       ctx.save();
-      ctx.strokeStyle = `rgba(217, 78, 40, ${Math.max(0, r.alpha)})`;
+      ctx.strokeStyle = 'rgba(217, 78, 40, ' + Math.max(0, r.alpha) + ')';
       ctx.lineWidth = 2;
       ctx.strokeRect(
         r.x - r.expand / 2,
@@ -1325,7 +1325,7 @@ class StackTowerEngine {
     ctx.fillStyle = GAME_CONFIG.COLORS.mutedText;
     ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`LVL ${Math.max(0, this.stack.length - 1)}`, 22, 22);
+    ctx.fillText('LVL ' + Math.max(0, this.stack.length - 1), 22, 22);
     ctx.textAlign = 'right';
     ctx.fillText(diffLabel, W - 22, 22);
   }
@@ -1789,7 +1789,10 @@ function GameModeOverlay({
           </span>
           {modeView === 'play' && (
             <span
-              className={`px-2 py-0.5 text-[11px] font-mono font-bold uppercase border ${activeDiffConfig.badgeColor}`}
+              className={
+                'px-2 py-0.5 text-[11px] font-mono font-bold uppercase border ' +
+                activeDiffConfig.badgeColor
+              }
             >
               {activeDiffConfig.label}
             </span>
@@ -1942,16 +1945,20 @@ function GameModeOverlay({
                 return (
                   <div
                     key={key}
-                    className={`flex flex-col justify-between border-2 bg-[#FFFFFF] p-5 transition-all ${
-                      isSelected
+                    className={
+                      'flex flex-col justify-between border-2 bg-[#FFFFFF] p-5 transition-all ' +
+                      (isSelected
                         ? 'border-[#181816] shadow-[5px_5px_0px_#181816]'
-                        : 'border-[#D8D4C9] hover:border-[#181816]'
-                    }`}
+                        : 'border-[#D8D4C9] hover:border-[#181816]')
+                    }
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`px-2.5 py-0.5 text-xs font-mono font-bold uppercase border ${cfg.badgeColor}`}
+                          className={
+                            'px-2.5 py-0.5 text-xs font-mono font-bold uppercase border ' +
+                            cfg.badgeColor
+                          }
                         >
                           {cfg.label}
                         </span>
@@ -1991,11 +1998,12 @@ function GameModeOverlay({
                     <button
                       type="button"
                       onClick={() => handleLaunchDifficulty(key)}
-                      className={`mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-mono font-semibold uppercase tracking-wider border border-[#181816] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D94E28] ${
-                        isSelected
+                      className={
+                        'mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-mono font-semibold uppercase tracking-wider border border-[#181816] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D94E28] ' +
+                        (isSelected
                           ? 'bg-[#D94E28] text-[#FFFFFF] hover:bg-[#BE3F1C]'
-                          : 'bg-[#F7F5F0] text-[#181816] hover:bg-[#181816] hover:text-[#F7F5F0]'
-                      }`}
+                          : 'bg-[#F7F5F0] text-[#181816] hover:bg-[#181816] hover:text-[#F7F5F0]')
+                      }
                     >
                       <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                       Play {cfg.label}
@@ -2059,7 +2067,7 @@ function GameModeOverlay({
               <div className="px-3 py-2 text-center sm:text-left">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-[#6E6B62]">Status</p>
                 <div className="inline-flex items-center gap-1.5 mt-0.5">
-                  <span className={`w-2 h-2 ${statusInfo.dotColor}`} aria-hidden="true" />
+                  <span className={'w-2 h-2 ' + statusInfo.dotColor} aria-hidden="true" />
                   <span className="text-xs sm:text-sm font-mono font-semibold text-[#181816]">
                     {statusInfo.label}
                   </span>
@@ -2072,7 +2080,7 @@ function GameModeOverlay({
                   {snapshot.lastPlacementStatus?.type === 'PERFECT' ? (
                     <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#D94E28]">
                       <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      PERFECT{snapshot.perfectStreak > 1 ? ` ×${snapshot.perfectStreak}` : ''}
+                      PERFECT{snapshot.perfectStreak > 1 ? ' ×' + snapshot.perfectStreak : ''}
                     </span>
                   ) : snapshot.lastPlacementStatus?.type === 'GOOD' ? (
                     <span className="text-xs font-mono font-semibold text-[#181816]">PLACED +1</span>
@@ -2327,11 +2335,12 @@ function GameModeOverlay({
                   onClick={onToggleSound}
                   aria-pressed={soundEnabled}
                   aria-label={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-mono uppercase border transition-colors cursor-pointer ${
-                    soundEnabled
+                  className={
+                    'inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-mono uppercase border transition-colors cursor-pointer ' +
+                    (soundEnabled
                       ? 'bg-[#181816] text-[#F7F5F0] border-[#181816]'
-                      : 'bg-[#FFFFFF] text-[#57554E] border-[#C8C3B6] hover:border-[#181816]'
-                  }`}
+                      : 'bg-[#FFFFFF] text-[#57554E] border-[#C8C3B6] hover:border-[#181816]')
+                  }
                 >
                   {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
                   <span className="hidden sm:inline">{soundEnabled ? 'Sound On' : 'Muted'}</span>
@@ -2342,11 +2351,12 @@ function GameModeOverlay({
                   onClick={onToggleHaptics}
                   aria-pressed={hapticsEnabled}
                   aria-label={hapticsEnabled ? 'Turn vibration off' : 'Turn vibration on'}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-mono uppercase border transition-colors cursor-pointer ${
-                    hapticsEnabled
+                  className={
+                    'inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-mono uppercase border transition-colors cursor-pointer ' +
+                    (hapticsEnabled
                       ? 'bg-[#F7F5F0] text-[#181816] border-[#181816]'
-                      : 'bg-[#FFFFFF] text-[#8A8578] border-[#C8C3B6] hover:border-[#181816]'
-                  }`}
+                      : 'bg-[#FFFFFF] text-[#8A8578] border-[#C8C3B6] hover:border-[#181816]')
+                  }
                 >
                   <Vibrate className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{hapticsEnabled ? 'Haptics' : 'Off'}</span>
@@ -2416,7 +2426,7 @@ function PlayerProfileModal({
       return;
     }
     onSetNickname(cleaned);
-    setSaveMessage(`Saved nickname "${cleaned}" locally.`);
+    setSaveMessage('Saved nickname "' + cleaned + '" locally.');
   };
 
   const handleConfirmReset = () => {
@@ -2803,11 +2813,12 @@ function CookieSettingsModal({ isOpen, consent, onClose, onSavePreferences }) {
                 role="switch"
                 aria-checked={optionalAnalytics}
                 onClick={() => setOptionalAnalytics((prev) => !prev)}
-                className={`px-3 py-1 text-[11px] font-mono font-bold uppercase border transition-colors cursor-pointer ${
-                  optionalAnalytics
+                className={
+                  'px-3 py-1 text-[11px] font-mono font-bold uppercase border transition-colors cursor-pointer ' +
+                  (optionalAnalytics
                     ? 'bg-[#181816] text-[#F7F5F0] border-[#181816]'
-                    : 'bg-[#F7F5F0] text-[#57554E] border-[#C8C3B6]'
-                }`}
+                    : 'bg-[#F7F5F0] text-[#57554E] border-[#C8C3B6]')
+                }
               >
                 {optionalAnalytics ? 'Allowed' : 'Disabled'}
               </button>
@@ -2865,9 +2876,10 @@ function BrandLogo({ size = 'default' }) {
         <circle cx="17" cy="17" r="2.5" fill="#181816" />
       </svg>
       <span
-        className={`font-bold tracking-[0.14em] uppercase text-[#181816] leading-none ${
-          isSmall ? 'text-sm' : 'text-base sm:text-lg'
-        }`}
+        className={
+          'font-bold tracking-[0.14em] uppercase text-[#181816] leading-none ' +
+          (isSmall ? 'text-sm' : 'text-base sm:text-lg')
+        }
       >
         PLAYFIELD
       </span>
@@ -3029,10 +3041,12 @@ function PlayerIdentityStrip({
             <span className="w-2 h-2 bg-[#2D5A43]" aria-hidden="true" />
             <span className="font-medium">
               {isReturningVisitor
-                ? `Welcome back, ${greetingName}!`
-                : `Signed in locally as ${
-                    profile.mode === 'nickname' ? profile.nickname : `${profile.guestId} (Guest)`
-                  }.`}
+                ? 'Welcome back, ' + greetingName + '!'
+                : 'Signed in locally as ' +
+                  (profile.mode === 'nickname'
+                    ? profile.nickname
+                    : profile.guestId + ' (Guest)') +
+                  '.'}
             </span>
           </div>
 
@@ -3432,11 +3446,12 @@ function HowToPlay() {
               role="tab"
               aria-selected={controlTab === 'mobile'}
               onClick={() => setControlTab('mobile')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors ${
-                controlTab === 'mobile'
+              className={
+                'inline-flex items-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors ' +
+                (controlTab === 'mobile'
                   ? 'bg-[#181816] text-[#F7F5F0]'
-                  : 'text-[#4A4842] hover:bg-[#EFECE4]'
-              }`}
+                  : 'text-[#4A4842] hover:bg-[#EFECE4]')
+              }
             >
               <Hand className="w-4 h-4" aria-hidden="true" />
               Mobile & Tablet
@@ -3446,11 +3461,12 @@ function HowToPlay() {
               role="tab"
               aria-selected={controlTab === 'desktop'}
               onClick={() => setControlTab('desktop')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-wider border-l border-[#181816] cursor-pointer transition-colors ${
-                controlTab === 'desktop'
+              className={
+                'inline-flex items-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-wider border-l border-[#181816] cursor-pointer transition-colors ' +
+                (controlTab === 'desktop'
                   ? 'bg-[#181816] text-[#F7F5F0]'
-                  : 'text-[#4A4842] hover:bg-[#EFECE4]'
-              }`}
+                  : 'text-[#4A4842] hover:bg-[#EFECE4]')
+              }
             >
               <Keyboard className="w-4 h-4" aria-hidden="true" />
               Desktop
@@ -3829,7 +3845,10 @@ function PlayerStatisticsSection({ playerData, onOpenGameMode, onOpenProfile }) 
               >
                 <div className="space-y-1">
                   <span
-                    className={`inline-block px-2 py-0.5 text-[11px] font-mono font-bold uppercase border ${cfg.badgeColor}`}
+                    className={
+                      'inline-block px-2 py-0.5 text-[11px] font-mono font-bold uppercase border ' +
+                      cfg.badgeColor
+                    }
                   >
                     {cfg.label}
                   </span>
@@ -3861,7 +3880,7 @@ function PlayerStatisticsSection({ playerData, onOpenGameMode, onOpenProfile }) 
               </h3>
             </div>
             <span className="text-[11px] font-mono text-[#6E6B62]">
-              {hasPlayed ? `Showing last ${stats.recentGames.length}` : 'No runs recorded'}
+              {hasPlayed ? 'Showing last ' + stats.recentGames.length : 'No runs recorded'}
             </span>
           </div>
 
@@ -3900,7 +3919,10 @@ function PlayerStatisticsSection({ playerData, onOpenGameMode, onOpenProfile }) 
                       <tr key={game.id} className="bg-[#FAF8F4] hover:bg-[#FFFFFF]">
                         <td className="py-3 px-4">
                           <span
-                            className={`inline-block px-2 py-0.5 text-[11px] font-bold uppercase border ${cfg.badgeColor}`}
+                            className={
+                              'inline-block px-2 py-0.5 text-[11px] font-bold uppercase border ' +
+                              cfg.badgeColor
+                            }
                           >
                             {cfg.label}
                           </span>
@@ -4155,16 +4177,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F7F5F0] text-[#181816] antialiased overflow-x-hidden selection:bg-[#D94E28] selection:text-[#FFFFFF]">
-      <style>{`
-        html {
-          scroll-behavior: smooth;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          html {
-            scroll-behavior: auto;
-          }
-        }
-      `}</style>
+      <style>
+        {'html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }'}
+      </style>
 
       <a
         href="#top"
